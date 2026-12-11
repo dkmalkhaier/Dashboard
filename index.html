@@ -594,21 +594,67 @@ function jsonp(params) {
    Backend harus membaca e.parameter.data.
 ===================================================== */
 
-async function postData(payload) {
-  const body = new URLSearchParams();
-  body.set("data", JSON.stringify(payload));
 
-  const response = await fetch(API_URL, {
-    method: "POST",
-    body: body
+function postData(payload) {
+  return new Promise((resolve, reject) => {
+    const frameName =
+      "dkm_frame_" + Date.now();
+
+    const iframe = document.createElement("iframe");
+    iframe.name = frameName;
+    iframe.style.display = "none";
+
+    const form = document.createElement("form");
+    form.method = "POST";
+    form.action = API_URL;
+    form.target = frameName;
+    form.style.display = "none";
+
+    const input = document.createElement("input");
+    input.type = "hidden";
+    input.name = "data";
+    input.value = JSON.stringify(payload);
+
+    form.appendChild(input);
+    document.body.appendChild(iframe);
+    document.body.appendChild(form);
+
+    let finished = false;
+
+    function cleanup() {
+      window.removeEventListener("message", receive);
+      form.remove();
+      iframe.remove();
+    }
+
+    function receive(event) {
+      if (!event.data ||
+          event.data.type !== "DKM_API_RESPONSE") return;
+
+      if (finished) return;
+      finished = true;
+
+      clearTimeout(timer);
+      cleanup();
+
+      resolve(event.data.response);
+    }
+
+    window.addEventListener("message", receive);
+
+    const timer = setTimeout(() => {
+      if (finished) return;
+      finished = true;
+      cleanup();
+      reject(new Error(
+        "Server tidak memberikan respons. Periksa deployment Apps Script."
+      ));
+    }, 30000);
+
+    form.submit();
   });
-
-  if (!response.ok) {
-    throw new Error("Gagal mengirim data ke server.");
-  }
-
-  return await response.json();
 }
+
 
 
 /* =====================================================
@@ -825,7 +871,7 @@ async function login() {
       password: password
     });
 
-    if (!result.success) {
+    if (!result.ok) {
       message.textContent =
         result.message || "Login gagal.";
       return;
