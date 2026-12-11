@@ -1,0 +1,1064 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Keuangan DKM Al-Khaier</title>
+
+<style>
+:root {
+  --navy: #12304a;
+  --blue: #176b87;
+  --green: #16845b;
+  --red: #c64b4b;
+  --gold: #d6a642;
+  --bg: #f2f6fa;
+  --white: #ffffff;
+  --text: #243746;
+  --muted: #718096;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.container {
+  width: min(1180px, 94%);
+  margin: auto;
+  padding: 24px 0 50px;
+}
+
+.header {
+  text-align: center;
+  padding: 25px 15px;
+  background: linear-gradient(135deg, #12304a, #176b87);
+  color: white;
+  border-radius: 18px;
+  box-shadow: 0 7px 22px #12304a22;
+}
+
+.header h1 {
+  margin: 0;
+  font-size: clamp(23px, 4vw, 34px);
+  letter-spacing: 1.5px;
+}
+
+.header p {
+  margin: 12px 0 0;
+  font-size: 14px;
+  opacity: .95;
+}
+
+.period-area {
+  display: flex;
+  justify-content: center;
+  margin: 20px 0;
+}
+
+.period-area select {
+  width: min(300px, 100%);
+  padding: 12px 15px;
+  border: 1px solid #d6e0e9;
+  border-radius: 10px;
+  font-size: 15px;
+  background: white;
+  color: var(--navy);
+  font-weight: bold;
+}
+
+.section-title {
+  margin: 24px 0 13px;
+  font-size: 17px;
+  color: var(--navy);
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.card {
+  min-height: 145px;
+  padding: 21px;
+  border-radius: 15px;
+  color: white;
+  box-shadow: 0 5px 15px #00000012;
+}
+
+.card:nth-child(1) {
+  background: linear-gradient(135deg, #176b87, #278eaa);
+}
+
+.card:nth-child(2) {
+  background: linear-gradient(135deg, #b94c4c, #df7770);
+}
+
+.card:nth-child(3) {
+  background: linear-gradient(135deg, #16845b, #31a879);
+}
+
+.card:nth-child(4) {
+  background: linear-gradient(135deg, #a77921, #d6a642);
+}
+
+.card-label {
+  font-size: 14px;
+  font-weight: bold;
+  opacity: .95;
+}
+
+.card-value {
+  font-size: clamp(22px, 3vw, 30px);
+  font-weight: bold;
+  margin-top: 17px;
+  overflow-wrap: anywhere;
+}
+
+.status {
+  margin: 18px 0;
+  padding: 12px;
+  border-radius: 9px;
+  background: white;
+  color: var(--muted);
+  text-align: center;
+  font-size: 13px;
+}
+
+.admin-panel {
+  display: none;
+  margin-top: 28px;
+  padding: 20px;
+  border-radius: 15px;
+  background: white;
+  box-shadow: 0 5px 18px #0000000d;
+}
+
+.admin-panel h2 {
+  margin-top: 0;
+  color: var(--navy);
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+input, select, textarea {
+  width: 100%;
+  padding: 11px;
+  border: 1px solid #d5dfe7;
+  border-radius: 8px;
+  font-size: 14px;
+  font-family: inherit;
+}
+
+textarea {
+  min-height: 70px;
+  resize: vertical;
+}
+
+button {
+  border: 0;
+  border-radius: 8px;
+  padding: 11px 16px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.btn-primary {
+  background: var(--blue);
+  color: white;
+}
+
+.btn-danger {
+  background: var(--red);
+  color: white;
+}
+
+.btn-green {
+  background: var(--green);
+  color: white;
+}
+
+.btn-secondary {
+  background: #e8eef3;
+  color: var(--navy);
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 13px;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  margin-top: 18px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 680px;
+  font-size: 13px;
+}
+
+th, td {
+  padding: 11px 9px;
+  border-bottom: 1px solid #e8edf1;
+  text-align: left;
+}
+
+th {
+  background: #edf3f7;
+  color: var(--navy);
+}
+
+.money {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.lock-button {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--navy);
+  color: white;
+  font-size: 22px;
+  box-shadow: 0 5px 15px #0004;
+  z-index: 10;
+}
+
+.modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: #0008;
+  z-index: 20;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+
+.modal-box {
+  width: min(390px, 100%);
+  background: white;
+  padding: 25px;
+  border-radius: 15px;
+  box-shadow: 0 10px 35px #0003;
+}
+
+.modal-box h2 {
+  margin-top: 0;
+  color: var(--navy);
+}
+
+.modal-box input {
+  margin: 7px 0;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 9px;
+  margin-top: 13px;
+}
+
+.modal-actions button {
+  flex: 1;
+}
+
+.footer {
+  text-align: center;
+  margin-top: 35px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.notice {
+  padding: 10px;
+  border-radius: 8px;
+  background: #fff5df;
+  color: #795b1e;
+  font-size: 13px;
+  margin: 12px 0;
+}
+
+@media (max-width: 600px) {
+  .container { width: 93%; padding-top: 14px; }
+  .cards { gap: 10px; }
+  .card { min-height: 125px; padding: 15px; }
+  .card-label { font-size: 12px; }
+  .card-value { font-size: 20px; }
+  .form-grid { grid-template-columns: 1fr; }
+  .admin-panel { padding: 15px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <header class="header">
+    <h1>DASHBOARD KEUANGAN</h1>
+    <p id="clock">Memuat tanggal dan waktu...</p>
+  </header>
+
+  <div class="period-area">
+    <select id="periodSelect" onchange="loadDashboard()">
+      <option value="weekly">Rekap Mingguan</option>
+      <option value="monthly">Rekap Bulanan</option>
+    </select>
+  </div>
+
+  <h3 class="section-title" id="periodTitle">Ringkasan Keuangan Mingguan</h3>
+
+  <section class="cards">
+    <div class="card">
+      <div class="card-label" id="labelPreviousIncome">Pendapatan Minggu Lalu</div>
+      <div class="card-value" id="previousIncome">Rp 0</div>
+    </div>
+
+    <div class="card">
+      <div class="card-label" id="labelPreviousExpense">Pengeluaran Minggu Lalu</div>
+      <div class="card-value" id="previousExpense">Rp 0</div>
+    </div>
+
+    <div class="card">
+      <div class="card-label" id="labelCurrentIncome">Pendapatan Minggu Ini</div>
+      <div class="card-value" id="currentIncome">Rp 0</div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Saldo Akhir</div>
+      <div class="card-value" id="endingBalance">Rp 0</div>
+    </div>
+  </section>
+
+  <div class="status" id="connectionStatus">
+    Menghubungkan ke database keuangan...
+  </div>
+
+  <section class="admin-panel" id="adminPanel">
+    <h2>Panel Administrasi</h2>
+    <p id="adminInfo">Anda masuk sebagai administrator.</p>
+
+    <h3>Tambah Transaksi</h3>
+
+    <form id="transactionForm">
+      <div class="form-grid">
+        <input type="date" id="transactionDate" required>
+
+        <select id="transactionCode" required>
+          <option value="">Pilih Kode Kas</option>
+        </select>
+
+        <input type="text" id="description"
+          placeholder="Keterangan transaksi" required>
+
+        <input type="number" id="income"
+          placeholder="Uang Masuk" min="0" value="0">
+
+        <input type="number" id="expense"
+          placeholder="Uang Keluar" min="0" value="0">
+
+        <input type="text" id="officer"
+          placeholder="Nama petugas">
+
+        <textarea id="notes"
+          placeholder="Catatan tambahan (opsional)"></textarea>
+      </div>
+
+      <div class="button-row">
+        <button class="btn-primary" type="submit" id="saveButton">
+          Simpan Transaksi
+        </button>
+        <button class="btn-secondary" type="reset">
+          Kosongkan
+        </button>
+      </div>
+    </form>
+
+    <hr style="border:0;border-top:1px solid #e7edf2;margin:24px 0">
+
+    <h3>Tambah Kode Kas</h3>
+
+    <div class="form-grid">
+      <input type="text" id="newCode"
+        placeholder="Kode transaksi">
+      <input type="text" id="newCodeName"
+        placeholder="Nama / keterangan kode">
+    </div>
+
+    <div class="button-row">
+      <button class="btn-green" onclick="addNewCode()">
+        Tambahkan Kode
+      </button>
+    </div>
+
+    <hr style="border:0;border-top:1px solid #e7edf2;margin:24px 0">
+
+    <h3>Daftar Transaksi</h3>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Tgl</th>
+            <th>Kode Kas</th>
+            <th>Keterangan</th>
+            <th class="money">Masuk</th>
+            <th class="money">Keluar</th>
+            <th class="money">Saldo</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="transactionTable">
+          <tr>
+            <td colspan="7" style="text-align:center">
+              Memuat transaksi...
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="button-row">
+      <button class="btn-danger" onclick="logout()">
+        Keluar dari Admin
+      </button>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <p>DKM MASJID JAMI AL-KHAIER</p>
+    <p>Dashboard Informasi Keuangan Masjid</p>
+  </footer>
+
+</div>
+
+<button class="lock-button" onclick="openLogin()" title="Login Admin">
+  🔒
+</button>
+
+<div class="modal" id="loginModal">
+  <div class="modal-box">
+    <h2>Login Administrator</h2>
+    <p>Silakan masukkan akun administrator.</p>
+
+    <input type="text" id="username"
+      placeholder="Username" autocomplete="username">
+
+    <input type="password" id="password"
+      placeholder="Password" autocomplete="current-password">
+
+    <div id="loginMessage" style="font-size:13px;color:#c64b4b"></div>
+
+    <div class="modal-actions">
+      <button class="btn-primary" onclick="login()">
+        Masuk
+      </button>
+      <button class="btn-secondary" onclick="closeLogin()">
+        Batal
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =====================================================
+   KONFIGURASI API
+===================================================== */
+
+const API_URL =
+"https://script.google.com/macros/s/AKfycbyMrXAQaqiUA3sO21rkO9Ba7EYLosagJjRjr_Dxfh6HWRLqbdjmkt9r52TmKgM6C4pH/exec";
+
+let sessionToken = "";
+let transactions = [];
+let codes = [];
+let isSaving = false;
+
+
+/* =====================================================
+   FORMAT RUPIAH
+===================================================== */
+
+function rupiah(value) {
+  return "Rp " + Number(value || 0).toLocaleString("id-ID");
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[char]);
+}
+
+
+/* =====================================================
+   TANGGAL DAN JAM INDONESIA
+===================================================== */
+
+function updateClock() {
+  const now = new Date();
+
+  const date = new Intl.DateTimeFormat("id-ID", {
+    timeZone: "Asia/Jakarta",
+    weekday: "long",
+    day: "2-digit",
+    month: "long",
+    year: "numeric"
+  }).format(now);
+
+  const time = new Intl.DateTimeFormat("id-ID", {
+    timeZone: "Asia/Jakarta",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: false
+  }).format(now);
+
+  document.getElementById("clock").textContent =
+    date + " - " + time + " WIB";
+}
+
+updateClock();
+setInterval(updateClock, 1000);
+
+
+/* =====================================================
+   JSONP UNTUK MEMBACA DATA
+===================================================== */
+
+function jsonp(params) {
+  return new Promise((resolve, reject) => {
+    const callbackName =
+      "jsonp_" + Date.now() + "_" +
+      Math.random().toString(36).slice(2);
+
+    const script = document.createElement("script");
+
+    const timeout = setTimeout(() => {
+      cleanup();
+      reject(new Error("Waktu koneksi habis."));
+    }, 20000);
+
+    function cleanup() {
+      clearTimeout(timeout);
+      delete window[callbackName];
+      script.remove();
+    }
+
+    window[callbackName] = response => {
+      cleanup();
+      resolve(response);
+    };
+
+    const query = new URLSearchParams({
+      ...params,
+      callback: callbackName,
+      t: Date.now()
+    });
+
+    script.src = API_URL + "?" + query.toString();
+
+    script.onerror = () => {
+      cleanup();
+      reject(new Error("Tidak dapat terhubung ke Apps Script."));
+    };
+
+    document.body.appendChild(script);
+  });
+}
+
+
+/* =====================================================
+   POST KE APPS SCRIPT
+   Backend harus membaca e.parameter.data.
+===================================================== */
+
+async function postData(payload) {
+  const body = new URLSearchParams();
+  body.set("data", JSON.stringify(payload));
+
+  const response = await fetch(API_URL, {
+    method: "POST",
+    body: body
+  });
+
+  if (!response.ok) {
+    throw new Error("Gagal mengirim data ke server.");
+  }
+
+  return await response.json();
+}
+
+
+/* =====================================================
+   MEMUAT DASHBOARD
+===================================================== */
+
+async function loadDashboard() {
+  const period =
+    document.getElementById("periodSelect").value;
+
+  const weekly = period === "weekly";
+
+  document.getElementById("periodTitle").textContent =
+    weekly
+      ? "Ringkasan Keuangan Mingguan"
+      : "Ringkasan Keuangan Bulanan";
+
+  document.getElementById("labelPreviousIncome").textContent =
+    weekly ? "Pendapatan Minggu Lalu" : "Pendapatan Bulan Lalu";
+
+  document.getElementById("labelPreviousExpense").textContent =
+    weekly ? "Pengeluaran Minggu Lalu" : "Pengeluaran Bulan Lalu";
+
+  document.getElementById("labelCurrentIncome").textContent =
+    weekly ? "Pendapatan Minggu Ini" : "Pendapatan Bulan Ini";
+
+  document.getElementById("connectionStatus").textContent =
+    "Memuat data keuangan...";
+
+  try {
+    const result = await jsonp({
+      action: "dashboard",
+      period: period
+    });
+
+    if (!result || result.success === false) {
+      throw new Error(result?.message || "Data dashboard gagal dimuat.");
+    }
+
+    const data = result.data || result;
+
+    document.getElementById("previousIncome").textContent =
+      rupiah(data.previousIncome);
+
+    document.getElementById("previousExpense").textContent =
+      rupiah(data.previousExpense);
+
+    document.getElementById("currentIncome").textContent =
+      rupiah(data.currentIncome);
+
+    document.getElementById("endingBalance").textContent =
+      rupiah(data.endingBalance ?? data.balance);
+
+    document.getElementById("connectionStatus").textContent =
+      "Data keuangan berhasil diperbarui.";
+
+  } catch (error) {
+    document.getElementById("connectionStatus").textContent =
+      "Koneksi gagal: " + error.message;
+  }
+}
+
+
+/* =====================================================
+   MEMUAT KODE KAS
+===================================================== */
+
+async function loadCodes() {
+  try {
+    const result = await jsonp({
+      action: "codes"
+    });
+
+    if (!result || result.success === false) {
+      throw new Error(result?.message || "Kode kas gagal dimuat.");
+    }
+
+    codes = result.data || [];
+
+    const select =
+      document.getElementById("transactionCode");
+
+    select.innerHTML =
+      '<option value="">Pilih Kode Kas</option>';
+
+    codes.forEach(item => {
+      const code = typeof item === "string"
+        ? item
+        : item.code || item.kode || "";
+
+      const name = typeof item === "string"
+        ? ""
+        : item.name || item.nama || "";
+
+      if (!code) return;
+
+      const option = document.createElement("option");
+      option.value = code;
+      option.textContent = name ? code + " - " + name : code;
+      select.appendChild(option);
+    });
+
+  } catch (error) {
+    console.error("Kode kas:", error);
+  }
+}
+
+
+/* =====================================================
+   MEMUAT TRANSAKSI ADMIN
+===================================================== */
+
+async function loadTransactions() {
+  if (!sessionToken) return;
+
+  try {
+    const result = await jsonp({
+      action: "transactions",
+      token: sessionToken
+    });
+
+    if (!result || result.success === false) {
+      throw new Error(result?.message || "Transaksi gagal dimuat.");
+    }
+
+    transactions = result.data || [];
+    renderTransactions();
+
+  } catch (error) {
+    alert("Tidak dapat memuat transaksi: " + error.message);
+  }
+}
+
+
+function renderTransactions() {
+  const tbody =
+    document.getElementById("transactionTable");
+
+  if (!transactions.length) {
+    tbody.innerHTML =
+      '<tr><td colspan="7" style="text-align:center">Belum ada transaksi.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = transactions.map(item => {
+    const id = item.id || item.ID || "";
+
+    return `
+      <tr>
+        <td>${escapeHTML(item.date || item.tanggal || item.tgl || "")}</td>
+        <td>${escapeHTML(item.code || item.kode || "")}</td>
+        <td>${escapeHTML(item.description || item.keterangan || "")}</td>
+        <td class="money">${rupiah(item.income || item.masuk)}</td>
+        <td class="money">${rupiah(item.expense || item.keluar)}</td>
+        <td class="money">${rupiah(item.balance || item.saldo)}</td>
+        <td>
+          <button class="btn-danger"
+            onclick="deleteTransaction('${escapeHTML(id)}')">
+            Hapus
+          </button>
+        </td>
+      </tr>
+    `;
+  }).join("");
+}
+
+
+/* =====================================================
+   MODAL LOGIN
+===================================================== */
+
+function openLogin() {
+  if (sessionToken) {
+    document.getElementById("adminPanel").style.display = "block";
+    document.getElementById("adminPanel").scrollIntoView({
+      behavior: "smooth"
+    });
+    return;
+  }
+
+  document.getElementById("loginModal").style.display = "flex";
+}
+
+function closeLogin() {
+  document.getElementById("loginModal").style.display = "none";
+}
+
+
+/* =====================================================
+   LOGIN ADMIN
+===================================================== */
+
+async function login() {
+  const username =
+    document.getElementById("username").value.trim();
+
+  const password =
+    document.getElementById("password").value;
+
+  const message =
+    document.getElementById("loginMessage");
+
+  if (!username || !password) {
+    message.textContent = "Username dan password wajib diisi.";
+    return;
+  }
+
+  message.textContent = "Memeriksa akun...";
+
+  try {
+    const result = await postData({
+      action: "login",
+      username: username,
+      password: password
+    });
+
+    if (!result.success) {
+      message.textContent =
+        result.message || "Login gagal.";
+      return;
+    }
+
+    sessionToken = result.token || result.sessionToken || "";
+
+    if (!sessionToken) {
+      throw new Error("Token login tidak diterima server.");
+    }
+
+    closeLogin();
+
+    document.getElementById("adminPanel").style.display = "block";
+    document.getElementById("adminInfo").textContent =
+      "Login berhasil. Selamat bekerja.";
+
+    document.getElementById("username").value = "";
+    document.getElementById("password").value = "";
+
+    await loadCodes();
+    await loadTransactions();
+
+    document.getElementById("adminPanel").scrollIntoView({
+      behavior: "smooth"
+    });
+
+  } catch (error) {
+    message.textContent = error.message;
+  }
+}
+
+
+/* =====================================================
+   SIMPAN TRANSAKSI
+===================================================== */
+
+document.getElementById("transactionForm")
+.addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  if (!sessionToken) {
+    alert("Silakan login sebagai admin.");
+    return;
+  }
+
+  if (isSaving) return;
+
+  const date =
+    document.getElementById("transactionDate").value;
+
+  const code =
+    document.getElementById("transactionCode").value;
+
+  const description =
+    document.getElementById("description").value.trim();
+
+  const income =
+    Number(document.getElementById("income").value || 0);
+
+  const expense =
+    Number(document.getElementById("expense").value || 0);
+
+  if (!date || !code || !description) {
+    alert("Tanggal, kode kas, dan keterangan wajib diisi.");
+    return;
+  }
+
+  if (income < 0 || expense < 0 || (income > 0 && expense > 0)) {
+    alert("Isi uang masuk atau uang keluar saja, dengan nilai tidak negatif.");
+    return;
+  }
+
+  if (income === 0 && expense === 0) {
+    alert("Nominal transaksi harus lebih dari nol.");
+    return;
+  }
+
+  isSaving = true;
+
+  const button =
+    document.getElementById("saveButton");
+
+  button.disabled = true;
+  button.textContent = "Menyimpan...";
+
+  try {
+    const result = await postData({
+      action: "saveTransaction",
+      token: sessionToken,
+      transaction: {
+        date: date,
+        code: code,
+        description: description,
+        income: income,
+        expense: expense,
+        officer: document.getElementById("officer").value.trim(),
+        notes: document.getElementById("notes").value.trim()
+      }
+    });
+
+    if (!result.success) {
+      throw new Error(result.message || "Transaksi gagal disimpan.");
+    }
+
+    alert("Transaksi berhasil disimpan.");
+
+    this.reset();
+
+    await loadDashboard();
+    await loadTransactions();
+
+  } catch (error) {
+    alert("Gagal menyimpan: " + error.message);
+  } finally {
+    isSaving = false;
+    button.disabled = false;
+    button.textContent = "Simpan Transaksi";
+  }
+});
+
+
+/* =====================================================
+   HAPUS TRANSAKSI
+===================================================== */
+
+async function deleteTransaction(id) {
+  if (!sessionToken) {
+    alert("Sesi admin tidak ditemukan.");
+    return;
+  }
+
+  if (!confirm("Yakin ingin menghapus transaksi ini?")) return;
+
+  try {
+    const result = await postData({
+      action: "deleteTransaction",
+      token: sessionToken,
+      id: id
+    });
+
+    if (!result.success) {
+      throw new Error(result.message || "Transaksi gagal dihapus.");
+    }
+
+    alert("Transaksi berhasil dihapus.");
+
+    await loadDashboard();
+    await loadTransactions();
+
+  } catch (error) {
+    alert("Gagal menghapus: " + error.message);
+  }
+}
+
+
+/* =====================================================
+   TAMBAH KODE KAS
+===================================================== */
+
+async function addNewCode() {
+  if (!sessionToken) {
+    alert("Silakan login terlebih dahulu.");
+    return;
+  }
+
+  const code =
+    document.getElementById("newCode").value.trim();
+
+  const name =
+    document.getElementById("newCodeName").value.trim();
+
+  if (!code || !name) {
+    alert("Kode dan nama kode wajib diisi.");
+    return;
+  }
+
+  try {
+    const result = await postData({
+      action: "addCode",
+      token: sessionToken,
+      code: code,
+      name: name
+    });
+
+    if (!result.success) {
+      throw new Error(result.message || "Kode gagal ditambahkan.");
+    }
+
+    alert("Kode kas berhasil ditambahkan.");
+
+    document.getElementById("newCode").value = "";
+    document.getElementById("newCodeName").value = "";
+
+    await loadCodes();
+
+  } catch (error) {
+    alert("Gagal menambah kode: " + error.message);
+  }
+}
+
+
+/* =====================================================
+   LOGOUT
+===================================================== */
+
+function logout() {
+  sessionToken = "";
+  transactions = [];
+
+  document.getElementById("adminPanel").style.display = "none";
+
+  alert("Anda telah keluar dari panel admin.");
+}
+
+
+/* =====================================================
+   INISIALISASI
+===================================================== */
+
+document.addEventListener("DOMContentLoaded", async function() {
+  const today = new Date();
+
+  const localDate = new Date(
+    today.getTime() - today.getTimezoneOffset() * 60000
+  ).toISOString().slice(0, 10);
+
+  document.getElementById("transactionDate").value = localDate;
+
+  await loadDashboard();
+  await loadCodes();
+});
+</script>
+
+</body>
+</html>
