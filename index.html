@@ -652,7 +652,7 @@ th.num {
 
 const API =
 
-'https://script.google.com/macros/s/AKfycbwkf375szur7_LEgr8p_hQqzglkA0d3O2T0cNp6taE6ahpKzI6ZE8BPT6yE6ok_sJUw1w/exec';
+'https://script.google.com/macros/s/AKfycbwGVUtLAFIBkFvlA51X5ljaIgrRwaIW3f46VAl1XGKFf68-EX7dbdguFEKWtfYwchtn2w/exec';
 
 const $ = id => document.getElementById(id);
 
@@ -762,6 +762,7 @@ function jsonp(params) {
    PENGIRIMAN DATA MELALUI FORM
 ===================================================== */
 
+
 function post(body) {
   return new Promise((resolve, reject) => {
 
@@ -772,6 +773,8 @@ function post(body) {
     body.requestId = requestId;
 
     const frame = $('apiFrame');
+    const form = $('postForm');
+
     let done = false;
 
     const finish = (err, val) => {
@@ -781,39 +784,52 @@ function post(body) {
       clearTimeout(timer);
       window.removeEventListener('message', handler);
 
-      err ? reject(err) : resolve(val);
+      if (err) {
+        reject(err);
+      } else {
+        resolve(val);
+      }
     };
 
     function handler(ev) {
       if (
-        ev.source !== frame.contentWindow ||
         !ev.data ||
         ev.data.type !== 'DKM_API_RESPONSE' ||
         ev.data.requestId !== requestId
-      ) return;
+      ) {
+        return;
+      }
 
       const r = ev.data.response;
 
-      r && r.ok
-        ? finish(null, r)
-        : finish(Error(r?.message || 'Permintaan gagal.'));
+      if (r && r.ok) {
+        finish(null, r);
+      } else {
+        finish(
+          Error(r?.message || 'Permintaan gagal.')
+        );
+      }
     }
 
     const timer = setTimeout(() => {
       finish(Error(
-        'Server tidak memberi balasan. ' +
-        'Pastikan Code.gs mendukung pengiriman melalui form.'
+        'Server tidak memberi balasan. Periksa URL Apps Script dan deployment.'
       ));
-    }, 25000);
+    }, 30000);
 
     window.addEventListener('message', handler);
 
+    form.action = API;
+    form.method = 'POST';
+    form.target = 'apiFrame';
+
     $('postData').value = JSON.stringify(body);
-    $('postForm').action = API;
-    $('postForm').submit();
+
+    form.submit();
 
   });
 }
+
 
 /* =====================================================
    MEMUAT DASHBOARD
